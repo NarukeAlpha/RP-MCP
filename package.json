@@ -1,0 +1,37 @@
+{
+  "name": "research-publish",
+  "version": "0.1.0",
+  "description": "MCP server for publishing AI research markdown to Convex dev or prod deployments.",
+  "type": "module",
+  "private": false,
+  "bin": {
+    "research-publish": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/index.ts -dev",
+    "dev:prod": "tsx src/index.ts -prod",
+    "test": "tsx --test test/**/*.test.ts"
+  },
+  "keywords": [
+    "mcp",
+    "convex",
+    "ai-research"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
