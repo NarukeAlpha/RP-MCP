@@ -53,9 +53,33 @@ function readApiError(payload: unknown) {
   return typeof payload.error === "string" ? payload.error : null;
 }
 
+async function readResponseBody(response: Response) {
+  const rawBody = await response.text().catch(() => "");
+
+  if (!rawBody) {
+    return {
+      payload: null,
+      rawBody: ""
+    };
+  }
+
+  try {
+    return {
+      payload: JSON.parse(rawBody) as unknown,
+      rawBody
+    };
+  } catch {
+    return {
+      payload: null,
+      rawBody
+    };
+  }
+}
+
 export async function publishAiResearch(config: PublishClientConfig, input: PublishAiResearchInput): Promise<PublishAiResearchResult> {
   const payload = normalizeInput(input);
-  const response = await fetch(`${config.convexSiteUrl}${config.publishPath}`, {
+  const publishUrl = `${config.convexSiteUrl}${config.publishPath}`;
+  const response = await fetch(publishUrl, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -63,13 +87,19 @@ export async function publishAiResearch(config: PublishClientConfig, input: Publ
     },
     body: JSON.stringify(payload)
   });
-  const body = await response.json().catch(() => null);
+  const { payload: responseBody, rawBody } = await readResponseBody(response);
 
   if (!response.ok) {
-    throw new Error(readApiError(body) || `Convex publish failed with status ${response.status}.`);
+    const apiError = readApiError(responseBody);
+    const responseSnippet = rawBody.trim() ? ` Response: ${rawBody.trim().slice(0, 300)}` : "";
+
+    throw new Error(
+      apiError
+      || `Convex publish failed with status ${response.status} for ${publishUrl}. Check CONVEX_SITE_URL and CONVEX_PUBLISH_PATH.${responseSnippet}`
+    );
   }
 
-  const published = publishResponseSchema.parse(body);
+  const published = publishResponseSchema.parse(responseBody);
 
   return {
     ...published,
